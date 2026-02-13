@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pour Yassmina</title>
+    <!-- Importation de la police Playfair Display depuis Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Styles généraux */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, #000000, #1a1a1a);
+            color: #f8f8f8;
+            overflow-x: hidden;
+            transition: all 0.5s ease;
+        }
+        .section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        .section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+        button {
+            background: linear-gradient(135deg, #ff69b4, #ffb6c1);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: 700;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.5);
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.7);
+        }
+        /* Section mot de passe */
+        #password-section {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        #password-section input {
+            padding: 10px;
+            font-size: 1em;
+            border: 1px solid #ff69b4;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        #password-section button {
+            margin-top: 10px;
+        }
+        /* Section 1 */
+        #section1 h1 {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.5);
+        }
+        #section1 p {
+            font-size: 1.5em;
+            text-align: center;
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+        /* Section 2 */
+        #section2 h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        #counter {
+            font-size: 4em;
+            color: #ff69b4;
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+        }
+        /* Section 3 */
+        #section3 h2 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+        #buttons {
+            display: flex;
+            gap: 20px;
+        }
+        #no-button {
+            position: relative;
+        }
+        /* Section 4 */
+        #section4 h1 {
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.5);
+        }
+        #message {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            line-height: 1.6;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: box-shadow 0.3s ease;
+        }
+        #message:hover {
+            box-shadow: 0 8px 32px rgba(255, 105, 180, 0.5);
+        }
+        /* Pluie de cœurs */
+        .heart {
+            position: absolute;
+            font-size: 2em;
+            color: #ff69b4;
+            animation: fall 3s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            #section1 h1 { font-size: 2em; }
+            #section1 p { font-size: 1.2em; }
+            #section2 h2 { font-size: 2em; }
+            #counter { font-size: 3em; }
+            #section3 h2 { font-size: 2em; }
+            #section4 h1 { font-size: 2em; }
+            #buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Section mot de passe -->
+    <div id="password-section">
+        <h2>Entrez le mot de passe pour accéder au site</h2>
+        <input type="password" id="password-input" placeholder="Mot de passe">
+        <button onclick="checkPassword()">Accéder</button>
+    </div>
+
+    <!-- Canvas pour le fond étoilé -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Section 1 -->
+    <div id="section1" class="section active">
+        <h1>Dans les étoiles de notre amour...</h1>
+        <p>Chère Yassmina, ce site est un voyage mystérieux à travers notre histoire. Prépare-toi à découvrir des secrets romantiques et des surprises drôles. Clique sur "Commencer" pour plonger dans l'aventure.</p>
+        <button onclick="nextSection(2)">Commencer</button>
+    </div>
+
+    <!-- Section 2 -->
+    <div id="section2" class="section">
+        <h2>Notre histoire en chiffres</h2>
+        <div id="counter">0</div>
+        <p>jours depuis le 18 septembre 2023</p>
+    </div>
+
+    <!-- Section 3 -->
+    <div id="section3" class="section">
+        <h2>Est-ce que je t’aime ?</h2>
+        <div id="buttons">
+            <button onclick="yesClicked()">Oui</button>
+            <button id="no-button" onmouseover="fleeButton()">Non</button>
+        </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div id="section4" class="section">
+        <h1>Je t’aime Yassmina ❤️</h1>
+        <div id="message" contenteditable="true">
+            Ici, tu peux écrire ton message personnalisé. Par exemple : "Yassmina, depuis le jour où nos regards se sont croisés, mon cœur bat pour toi. Tu es la lumière de ma vie, mystérieuse et drôle comme ce site. Je t'aime plus que les étoiles dans le ciel !"
+        </div>
+    </div>
+
+    <script>
+        // Mot de passe (facile à modifier ici)
+        const correctPassword = "yassmina123"; // Changez ceci pour le mot de passe réel
+
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            if (input === correctPassword) {
+                document.getElementById('password-section').style.display = 'none';
+            } else {
+                alert("Mot de passe incorrect !");
+            }
+        }
+
+        // Navigation entre sections
+        function nextSection(sectionNumber) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            document.getElementById('section' + sectionNumber).classList.add('active');
+        }
+
+        // Compteur de jours
+        function updateCounter() {
+            const startDate = new Date('2023-09-18');
+            const today = new Date();
+            const diffTime = today - startDate;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            document.getElementById('counter').textContent = diffDays;
+        }
+        updateCounter();
+        setInterval(updateCounter, 86400000); // Met à jour chaque jour
+
+        // Bouton "Oui" : pluie de cœurs et passage à la section 4
+        function yesClicked() {
+            createHeartRain();
+            setTimeout(() => nextSection(4), 3000);
+        }
+
+        // Création de la pluie de cœurs
+        function createHeartRain() {
+            for (let i = 0; i < 50; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 3 + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 3000);
+            }
+        }
+
+        // Bouton "Non" qui fuit
+        function fleeButton() {
+            const button = document.getElementById('no-button');
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 100);
+            button.style.position = 'absolute';
+            button.style.left = x + 'px';
+            button.style.top = y + 'px';
+        }
+
+        // Fond étoilé animé avec canvas
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const stars = [];
+        for (let i = 0; i < 200; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2,
+                speed: Math.random() * 0.5 + 0.1
+            });
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.fill();
+                star.y += star.speed;
+                if (star.y > canvas.height) star.y = 0;
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // Redimensionnement du canvas
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
